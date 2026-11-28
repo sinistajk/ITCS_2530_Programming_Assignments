@@ -7,7 +7,7 @@
 
 using namespace std;
 
-//VH Additions
+//VH Additions 
 //I will adjust the program with the 5-years Array to store the values
 //... and introduce the risk levels
 //=====================================================================
