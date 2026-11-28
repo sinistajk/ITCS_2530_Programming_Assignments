@@ -11,20 +11,41 @@ using namespace std;
 //I will adjust the program with the 5-years Array to store the values
 //... and introduce the risk levels
 //=====================================================================
-enum RiskTier {CONSERVATIVE, MODERATE, AGGRESSIVE};
+enum RiskTier { CONSERVATIVE, MODERATE, AGGRESSIVE };
 RiskTier classifyRisk(double percentChange, double purchasePrice);
+//VH Additions: 11-27-2026=============================================
+//Defined a struct to group stock investment data
+struct Investment
+{
+    string name;
+    int shares;
+    double purchasePrice;
+    double currentPrice;
+    double totalCost;
+    double currentValue;
+    double profitLoss;
+    double percentChange;
+    RiskTier riskTier;
+};
 //=====================================================================
-
 
 // Function declarations
 void displayBanner();
 void changeColor();
-void getInput(string& name, int& shares, double& purchasePrice,
-    double& currentPrice);
+void getInput(string& name, int& shares, double& purchasePrice, double& currentPrice);
 void calculateInvestment(int shares, double purchasePrice,
     double currentPrice, double& totalCost, double& currentValue,
     double& profitLoss, double& percentChange);
 void displayMenu();
+
+//VH Additions: 11-27-2026=============================================
+//Added declarations of functions that use the Investment struct
+void populateInvestment(Investment& inv, string name, int shares,
+    double purchasePrice, double currentPrice, double totalCost,
+    double currentValue, double profitLoss, double percentChange,
+    RiskTier riskTier);
+void printInvestmentSummary(const Investment& inv);
+//=======================================================================
 
 //VH Additions
 //I am adjusting the saveReport function to include the risk profile and projected values
@@ -39,14 +60,12 @@ int main()
     string name;
     int shares;
     int menuChoice = 0;
-    int year;
     double purchasePrice;
     double currentPrice;
     double totalCost;
     double currentValue;
     double profitLoss;
     double percentChange;
-    double projectedValue;
 
     // Change console color and display welcome message
     changeColor();
@@ -60,12 +79,30 @@ int main()
         totalCost, currentValue, profitLoss, percentChange);
 
     //VH Additions
-	//We will start using our new enum here to classify the risk of the 
+    //We will start using our new enum here to classify the risk of the 
     //investment based on the percent change and purchase price
     //=====================================================================
     double projectedValues[5];
+
+	// Calculate projected values for 5 years with 5% growth
+    double runningValue = currentValue;
+    for (int i = 0; i < 5; i++)
+    {
+        runningValue = runningValue * 1.05;
+        projectedValues[i] = runningValue;
+    }
+    //====================================================================
+
     RiskTier riskTier = classifyRisk(percentChange, purchasePrice);
     //=====================================================================
+
+    //VH Additions: 11-27-2026============================================
+    //Declaring the local struct instance and populating it
+    Investment myInvestment = {};
+    populateInvestment(myInvestment, name, shares, purchasePrice,
+        currentPrice, totalCost, currentValue, profitLoss,
+        percentChange, riskTier);
+    //==================================================================
 
 
     cout << fixed << setprecision(2);
@@ -114,40 +151,12 @@ int main()
                 break;
 
             case 2:
-                // Display a formatted investment report
-                cout << endl;
-                cout << "==================================" << endl;
-                cout << "        Investment Report" << endl;
-                cout << "==================================" << endl;
-
-                cout << left << setw(22) << "Name:" << name << endl;
-                cout << left << setw(22) << "Shares purchased:" << shares << endl;
-                cout << left << setw(22) << "Purchase price:" << "$" << purchasePrice << endl;
-                cout << left << setw(22) << "Current price:" << "$" << currentPrice << endl;
-                cout << left << setw(22) << "Total cost:" << "$" << totalCost << endl;
-                cout << left << setw(22) << "Current value:" << "$" << currentValue << endl;
-                cout << left << setw(22) << "Profit/Loss:" << "$" << profitLoss << endl;
-                cout << left << setw(22) << "Percent change:" << percentChange << "%" << endl;
-                //=====================================================================
-                //VH Additions
-				//Here we will reflect the risk profile of the investment 
-                //based on the percent change and purchase price
-                //=====================================================================
-                cout << left << setw(22) << "Risk profile:";
-                switch (riskTier)
-                {
-                case CONSERVATIVE:
-                    cout << "Conservative" << endl;
-                    break;
-                case MODERATE:
-                    cout << "Moderate" << endl;
-                    break;
-                case AGGRESSIVE:
-                    cout << "Aggressive" << endl;
-                    break;
-                }
+                //VH Additions: 11-27-2026============================================
+				//Moved the Functionality of Printing on display the investment summary using the Investment struct
+                //into a new Function.
+                printInvestmentSummary(myInvestment);
+                //======================================================================
                 break;
-                //=====================================================================
 
             case 3:
                 // Give an investment performance rating
@@ -172,9 +181,9 @@ int main()
                 }
                 break;
 
-      
-				//VH Additions
-				//Here we will use an array to store and display the projected values for 5 years
+
+                //VH Additions
+                //Here we will use an array to store and display the projected values for 5 years
                 //also we will use another for loop to print it out
                 //=====================================================================
             case 4:
@@ -188,13 +197,6 @@ int main()
                 cout << "Actual stock returns are not guaranteed." << endl;
                 cout << endl;
 
-                double runningValue = currentValue;
-                for (int i = 0; i < 5; i++)
-                {
-                    runningValue = runningValue * 1.05;
-                    projectedValues[i] = runningValue;
-                }
-
                 cout << left << setw(10) << "Year"
                     << "Projected Value" << endl;
 
@@ -205,7 +207,7 @@ int main()
                 }
                 break;
             }
-				//=====================================================================
+            //=====================================================================
 
             case 5:
                 cout << endl;
@@ -216,17 +218,17 @@ int main()
 
     } while (menuChoice != 5);
 
-	//VH Additions
-	// Saving the report in the file with the risk profile and projected values
-	//=====================================================================
+    //VH Additions
+    // Saving the report in the file with the risk profile and projected values
+    //=====================================================================
         /* saveReport(name, shares, purchasePrice, currentPrice,
         totalCost, currentValue, profitLoss, percentChange);*/
-      
-    // Save the investment report to a file
+
+        // Save the investment report to a file
     saveReport(name, shares, purchasePrice, currentPrice,
         totalCost, currentValue, profitLoss, percentChange,
         riskTier, projectedValues);
-	//=====================================================================
+    //=====================================================================
 
     return 0;
 }
@@ -312,6 +314,55 @@ void calculateInvestment(int shares, double purchasePrice,
     percentChange = (profitLoss / totalCost) * 100;
 }
 
+//VH Additions: 11-27-2026============================================
+//Adding new Functions to populate an Investment struct with calculated values ...
+void populateInvestment(Investment& inv, string name, int shares,
+    double purchasePrice, double currentPrice, double totalCost,
+    double currentValue, double profitLoss, double percentChange,
+    RiskTier riskTier)
+{
+    inv.name = name;
+    inv.shares = shares;
+    inv.purchasePrice = purchasePrice;
+    inv.currentPrice = currentPrice;
+    inv.totalCost = totalCost;
+    inv.currentValue = currentValue;
+    inv.profitLoss = profitLoss;
+    inv.percentChange = percentChange;
+    inv.riskTier = riskTier;
+}
+//... and print a formatted summary of an Investment struct
+void printInvestmentSummary(const Investment& inv)
+{
+    cout << endl;
+    cout << "==================================" << endl;
+    cout << "        Investment Report" << endl;
+    cout << "==================================" << endl;
+
+    cout << left << setw(22) << "Name:" << inv.name << endl;
+    cout << left << setw(22) << "Shares purchased:" << inv.shares << endl;
+    cout << left << setw(22) << "Purchase price:" << "$" << inv.purchasePrice << endl;
+    cout << left << setw(22) << "Current price:" << "$" << inv.currentPrice << endl;
+    cout << left << setw(22) << "Total cost:" << "$" << inv.totalCost << endl;
+    cout << left << setw(22) << "Current value:" << "$" << inv.currentValue << endl;
+    cout << left << setw(22) << "Profit/Loss:" << "$" << inv.profitLoss << endl;
+    cout << left << setw(22) << "Percent change:" << inv.percentChange << "%" << endl;
+    cout << left << setw(22) << "Risk profile:";
+    switch (inv.riskTier)
+    {
+    case CONSERVATIVE:
+        cout << "Conservative" << endl;
+        break;
+    case MODERATE:
+        cout << "Moderate" << endl;
+        break;
+    case AGGRESSIVE:
+        cout << "Aggressive" << endl;
+        break;
+    }
+}
+//=====================================================================
+
 // Function to display the main menu
 void displayMenu()
 {
@@ -329,7 +380,7 @@ void displayMenu()
 
 
 //VH Additions
-// Function to save the investment report to a file
+//Function to save the investment report to a file
 //reflecting the risk profile and projected values
 //=====================================================================
 void saveReport(string name, int shares, double purchasePrice,

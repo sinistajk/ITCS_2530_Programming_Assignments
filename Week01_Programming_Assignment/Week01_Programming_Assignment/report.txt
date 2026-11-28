@@ -3,20 +3,20 @@
 ==================================
 Name:                 Vlad
 Shares purchased:     100
-Purchase price:       $560.00
-Current price:        $1000.00
-Total cost:           $56000.00
-Current value:        $100000.00
-Profit/Loss:          $44000.00
-Percent change:       78.57%
-Risk profile:         Aggressive
+Purchase price:       $100.00
+Current price:        $1200.00
+Total cost:           $10000.00
+Current value:        $120000.00
+Profit/Loss:          $110000.00
+Percent change:       1100.00%
+Risk profile:         Conservative
 
 ==================================
      5-Year Investment Projection
 ==================================
 Year      Projected Value
-1         $105000.00
-2         $110250.00
-3         $115762.50
-4         $121550.62
-5         $127628.16
+1         $126000.00
+2         $132300.00
+3         $138915.00
+4         $145860.75
+5         $153153.79
