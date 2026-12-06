@@ -1,4 +1,3 @@
-
 #include <iostream>
 #include <iomanip>
 #include <fstream>
@@ -13,6 +12,7 @@ using namespace std;
 //=====================================================================
 enum RiskTier { CONSERVATIVE, MODERATE, AGGRESSIVE };
 RiskTier classifyRisk(double percentChange, double purchasePrice);
+
 //VH Additions: 11-27-2026=============================================
 //Defined a struct to group stock investment data
 struct Investment
@@ -29,10 +29,31 @@ struct Investment
 };
 //=====================================================================
 
+//VH Additions: 12-05-2026=============================================
+// Added class encapsulating tracked investments
+// and projections while keeping existing standalone functions intact
+class InvestmentTracker
+{
+private:
+    static const int MAX_ENTRIES = 7;
+    Investment entries[MAX_ENTRIES]; // Local array of Investment structs
+    int entryCount;
+    double fiveYearProjections[5];
+
+public:
+    InvestmentTracker(); // Constructor
+    // Function to store an Investment struct and 5-year projections
+    void recordInvestment(const Investment& inv, const double projectedValues[5]);
+    void showProjections() const; // Display Projections on the screen
+    int getEntryCount() const; // Accessor returning number of recorded investments
+};
+//=====================================================================
+
 // Function declarations
 void displayBanner();
 void changeColor();
-void getInput(string& name, int& shares, double& purchasePrice, double& currentPrice);
+void getInput(string& name, int& shares, double& purchasePrice,
+    double& currentPrice);
 void calculateInvestment(int shares, double purchasePrice,
     double currentPrice, double& totalCost, double& currentValue,
     double& profitLoss, double& percentChange);
@@ -84,7 +105,7 @@ int main()
     //=====================================================================
     double projectedValues[5];
 
-	// Calculate projected values for 5 years with 5% growth
+    // Calculate projected values for 5 years with 5% growth
     double runningValue = currentValue;
     for (int i = 0; i < 5; i++)
     {
@@ -104,6 +125,12 @@ int main()
         percentChange, riskTier);
     //==================================================================
 
+    //VH Additions: 12-05-2026=========================================
+    // Needed for Week 8: instantiate class object and store entry + projections
+    InvestmentTracker tracker;
+    tracker.recordInvestment(myInvestment, projectedValues);
+    cout << "Tracked investments: " << tracker.getEntryCount() << endl;
+    //=====================================================================
 
     cout << fixed << setprecision(2);
 
@@ -152,7 +179,7 @@ int main()
 
             case 2:
                 //VH Additions: 11-27-2026============================================
-				//Moved the Functionality of Printing on display the investment summary using the Investment struct
+                //Moved the Functionality of Printing on display the investment summary using the Investment struct
                 //into a new Function.
                 printInvestmentSummary(myInvestment);
                 //======================================================================
@@ -181,30 +208,16 @@ int main()
                 }
                 break;
 
-
                 //VH Additions
                 //Here we will use an array to store and display the projected values for 5 years
                 //also we will use another for loop to print it out
                 //=====================================================================
             case 4:
             {
-                // Show an example 5-year investment projection using an array
-                cout << endl;
-                cout << "==================================" << endl;
-                cout << "     5-Year Investment Projection" << endl;
-                cout << "==================================" << endl;
-                cout << "Example using 5% yearly growth." << endl;
-                cout << "Actual stock returns are not guaranteed." << endl;
-                cout << endl;
-
-                cout << left << setw(10) << "Year"
-                    << "Projected Value" << endl;
-
-                for (int i = 0; i < 5; i++)
-                {
-                    cout << left << setw(10) << (i + 1)
-                        << "$" << projectedValues[i] << endl;
-                }
+                //VH Additions: 12-05-2026=====================================
+                //Calling the display projections via class member function
+                tracker.showProjections();
+                //=============================================================
                 break;
             }
             //=====================================================================
@@ -221,10 +234,10 @@ int main()
     //VH Additions
     // Saving the report in the file with the risk profile and projected values
     //=====================================================================
-        /* saveReport(name, shares, purchasePrice, currentPrice,
-        totalCost, currentValue, profitLoss, percentChange);*/
+    /* saveReport(name, shares, purchasePrice, currentPrice,
+    totalCost, currentValue, profitLoss, percentChange);*/
 
-        // Save the investment report to a file
+    // Save the investment report to a file
     saveReport(name, shares, purchasePrice, currentPrice,
         totalCost, currentValue, profitLoss, percentChange,
         riskTier, projectedValues);
@@ -232,6 +245,76 @@ int main()
 
     return 0;
 }
+
+//VH Additions: 12-05-2026=============================================
+//Class Constructor to initialize class members to a safe state
+InvestmentTracker::InvestmentTracker()
+{
+    entryCount = 0;
+
+    for (int i = 0; i < MAX_ENTRIES; i++)
+    {
+        entries[i].name = "";
+        entries[i].shares = 0;
+        entries[i].purchasePrice = 0.0;
+        entries[i].currentPrice = 0.0;
+        entries[i].totalCost = 0.0;
+        entries[i].currentValue = 0.0;
+        entries[i].profitLoss = 0.0;
+        entries[i].percentChange = 0.0;
+        entries[i].riskTier = MODERATE;
+    }
+
+    for (int j = 0; j < 5; j++)
+    {
+        fiveYearProjections[j] = 0.0;
+    }
+}
+
+// Function to store an Investment struct and 5-year projections
+void InvestmentTracker::recordInvestment(const Investment& inv,
+    const double projectedValues[5])
+{
+    if (entryCount < MAX_ENTRIES)
+    {
+        entries[entryCount] = inv;
+        entryCount++;
+    }
+
+    for (int i = 0; i < 5; i++)
+    {
+        fiveYearProjections[i] = projectedValues[i];
+    }
+}
+
+// Function that prints the formatted 5-year projection table
+void InvestmentTracker::showProjections() const
+{
+    // Show an example 5-year investment projection using an array
+    cout << endl;
+    cout << "==================================" << endl;
+    cout << "     5-Year Investment Projection" << endl;
+    cout << "==================================" << endl;
+    cout << "Example using 5% yearly growth." << endl;
+    cout << "Actual stock returns are not guaranteed." << endl;
+    cout << endl;
+
+    cout << left << setw(10) << "Year"
+        << "Projected Value" << endl;
+
+    for (int i = 0; i < 5; i++)
+    {
+        cout << left << setw(10) << (i + 1)
+            << "$" << fiveYearProjections[i] << endl;
+    }
+}
+
+// This is an Accessor returning number of recorded investments
+int InvestmentTracker::getEntryCount() const
+{
+    return entryCount;
+}
+//=====================================================================
 
 // Function to display the welcome banner
 void displayBanner()
@@ -467,4 +550,3 @@ RiskTier classifyRisk(double percentChange, double purchasePrice)
         return CONSERVATIVE;
     }
 }
-//=====================================================================
